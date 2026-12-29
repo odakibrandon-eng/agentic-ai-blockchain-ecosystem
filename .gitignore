@@ -1,0 +1,3 @@
+# Local chain state and development signing keys
+platform/chain/data/
+platform/chain/*.key

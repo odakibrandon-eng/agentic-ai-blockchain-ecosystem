@@ -4,9 +4,9 @@
 
 This is the standalone repository for the agentic AI and blockchain platform.
 The Wizard's Wake browser adventure is maintained in a different repository.
-This platform repository currently has no application server, database,
-identity provider, or integration credentials; its first implementation is a
-local development-chain tool.
+The repository contains a responsive Veyra frontend preview and a
+CometBFT-based local development chain. It does not yet include an application
+server, database, identity provider, or live integration credentials.
 
 ## Target system
 
@@ -64,7 +64,10 @@ Explorer, validator and developer APIs
   identity and agent records contain public references and authorization
   state, not personal memory or provider secrets. A production network needs
   multi-validator Byzantine-fault-tolerant consensus and audited contract
-  execution; the initial local development chain is not that network.
+  execution; the current four-validator network is a local development
+  network, not an independently operated public chain. Its CometBFT ABCI
+  application supports native-unit transfers and account queries, but not
+  smart contracts, agent identity, or on-chain permissions.
 - **Operations:** structured audit events, metrics, backups, key rotation,
   incident response, and reproducible validator deployment are cross-cutting
   requirements. Financial and device integrations remain disabled until
@@ -90,24 +93,27 @@ and explicit confirmation for sensitive or high-value effects.
 
 ## Incremental delivery
 
-1. **Local chain core (in progress):** signed genesis and blocks, native-unit
-   transfers, nonce checks, persistence, CLI, and integrity verification in a
-   local single-validator development network.
-2. **Production chain:** replace the local-only consensus path with a
-   multi-validator BFT application chain; specify validator membership,
-   upgrades, fees, state migration, smart-contract sandboxing, governance,
-   testnet operations, and independent audits before handling value.
-3. **Identity and authentication:** user sessions, recovery, decentralized
+1. **Local chain core (implemented):** deterministic ABCI state machine,
+   native-unit transfers, Ed25519 signatures, nonce checks, account queries,
+   and per-validator state persistence.
+2. **Local consensus network (implemented for development):** four local
+   CometBFT validators with a shared genesis and a script for initialization,
+   startup, status, and shutdown. This validates basic consensus and
+   transaction replication, not independent validator operations.
+3. **Production chain:** operate validators under independent control, specify
+   upgrades, fees, state migration, contract execution, governance, testnet
+   operations, and independent audits before handling value.
+4. **Identity and authentication:** user sessions, recovery, decentralized
    identity registry, and idempotent agent provisioning.
-4. **Agent foundation:** typed task plans, policy enforcement, approval
+5. **Agent foundation:** typed task plans, policy enforcement, approval
    requests, encrypted per-user memory, cancellation, and audit events.
-5. **Automation and clients:** durable scheduling, notifications, web UI, and
+6. **Automation and clients:** durable scheduling, notifications, and
    operating-system permission-based companion clients.
-6. **Financial and agent economy:** sandbox-first official connectors,
+7. **Financial and agent economy:** sandbox-first official connectors,
    controlled settlement, agent discovery, and contract-backed agreements.
-7. **Production readiness:** threat modeling, penetration/security review,
-   load and recovery testing, validator decentralization, runbooks, and
-   operational ownership.
+8. **Production readiness:** threat modeling, security review, load and
+   recovery testing, validator decentralization, runbooks, and operational
+   ownership.
 
 Each milestone must have its own tests and documented limits. A local chain,
 test fixture, or sandbox connector must never be represented as a public
@@ -115,9 +121,10 @@ production network or live provider integration.
 
 ## Current milestone limits
 
-`platform/chain` is a standard-library-only Go development tool. It commits
-each user-signed transfer immediately through one configured authority whose
-Ed25519 signature authenticates the block. The chain is durable and verifiable
-on disk, but has no peer networking, competing validators, Byzantine-fault
-tolerance, smart contracts, wallet recovery, or production key custody. Its
-development key files are local operator secrets, not a user wallet product.
+`platform/chain` uses CometBFT v0.40.1 and a deterministic Go ABCI
+application. The local devnet runs four validators on one host, uses
+Ed25519-signed transfers, and replicates account state through BFT consensus.
+It is not a public or production network: validators are not independently
+operated, and the chain has no smart contracts, identity registry, wallet
+recovery, production key custody, or external financial integrations. Local
+validator and faucet keys are development secrets, not user wallets.
